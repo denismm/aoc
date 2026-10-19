@@ -5,13 +5,13 @@ import dataclasses
 
 Program = Counter[int]
 
-verbose: bool = True
+verbose: bool = False
 
 def read_program(filename: str) -> Program:
     with open(filename, 'r') as f:
         instructions: list[int] = [int(s) for s in f.read().rstrip().split(',')]
     program: Program = Counter({i: x for (i, x) in enumerate(instructions)})
-    if verbose and False:
+    if verbose:
         print(f"{instructions=}")
         print(f"{program=}")
     return program
@@ -38,13 +38,14 @@ class IntCodeComputer:
     seen: list[int]
     sent: list[int]
 
-    def __init__(self, start_memory: Program, input_source: Iterable[int], name: Any = None) -> None:
+    def __init__(self, start_memory: Program, input_source: Iterable[int], name: Any = None, debug: bool = False) -> None:
         self.memory = Counter(start_memory)
         self.input_source = iter(input_source)
         self.name = str(name)
         self.seen = []
         self.sent = []
         self.relative_base = 0
+        self.debug = debug
 
     def run(self) -> Iterable[int]:
         ip = 0
@@ -96,12 +97,12 @@ class IntCodeComputer:
             parameters.clear()
             for i in range(1, step):
                 parameters.append( self.memory[ ip+i ] )
-            if verbose:
+            if self.debug:
                 print(f"{self.name} ({ip}): {action=} {modes=} {parameters=} {self.relative_base=}")
             if len(modes) < len(parameters):
                 modes += ("0") * (len(parameters) - len(modes))
             if action == 'halt':
-                if verbose:
+                if self.debug:
                     print(f"{self.name} got halt")
                 break
             elif action in {"*", "+"}:
