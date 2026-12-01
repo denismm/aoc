@@ -10,4 +10,4 @@ input_i = [int(s) for s in input_s]
 start_memory: Program = read_program(filename)
 
 post_memory, output = run_program(start_memory, input_i)
-print(output)
+print(",".join([str(x) for x in output]))

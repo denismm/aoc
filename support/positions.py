@@ -72,12 +72,12 @@ def print_set_grid(width: int, height: int, grid: AnySetGrid) -> str:
     return output
 
 
-def print_char_grid(width: int, height: int, grid: StrGrid) -> str:
+def print_char_grid(width: int, height: int, grid: StrGrid, default: str =".") -> str:
     output: str = ""
     for y in range(height):
         for x in range(width):
             position = (x, y)
-            s: str = '.'
+            s: str = default
             if position in grid:
                 s = grid[position]
             output += s
