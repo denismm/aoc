@@ -28,7 +28,12 @@ print(buttons)
 seen: set[str] = {"0"}
 frontier: set[str] = set(seen)
 
-for i in range(3):
+def report() -> None:
+    print(f"{len(seen)=}")
+    print(sum([int(s) for s in seen]))
+i = 0
+while frontier:
+    i += 1
     old_frontier = frontier
     frontier = set()
     for entry in old_frontier:
@@ -36,9 +41,12 @@ for i in range(3):
             new_entry = apply_button(button, entry)
             if new_entry == "":
                 continue
+            if len(new_entry) > 4:
+                continue
             if new_entry in seen:
                 continue
             frontier.add(new_entry)
             seen.add(new_entry)
-print(f"{len(seen)=}")
-print(sum([int(s) for s in seen]))
+    if i == 3:
+        report()
+report()
