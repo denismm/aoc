@@ -28,10 +28,11 @@ print(buttons)
 seen: set[str] = {"0"}
 frontier: set[str] = set(seen)
 
-def report() -> None:
-    print(f"{len(seen)=}")
-    print(sum([int(s) for s in seen]))
 i = 0
+def report() -> None:
+    print(f"{i} buttons: {len(seen)=}")
+    print(sum([int(s) for s in seen]))
+
 while frontier:
     i += 1
     old_frontier = frontier
