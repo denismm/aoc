@@ -13,6 +13,13 @@ AnySetGrid = Iterable[Position]
 
 ORIGIN: Position = (0, 0)
 
+def pos_from_text(desc: str) -> Position:
+    coords = [ int(s.strip()) for s in desc.split(',')]
+    return tuple(coords)
+
+def pos_to_text(pos: Position) -> str:
+    return ",".join([str(c) for c in pos])
+
 # grid operations
 
 def read_set_grid(f: TextIOBase, symbol: str = '#') -> tuple[int, int, SetGrid]:
