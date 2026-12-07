@@ -6,6 +6,7 @@ from enum import Enum, auto
 
 filename = sys.argv[1]
 
+
 # T = InstType
 class T(Enum):
     COORDS = auto()
@@ -44,7 +45,9 @@ with open(filename, 'r') as f:
 class MissingInfo(Exception):
     pass
 
-while instructions:
+missing: set[str] = {"SHOVEL", "X"}
+last_len = len(instructions)
+while missing:
     possible_destinations = list(instructions.keys())
     for dest in possible_destinations:
         inst = instructions[dest]
@@ -66,10 +69,44 @@ while instructions:
                 new_location = tuple([(c + d) // 2 for c, d in zip(locations[a], locations[b])])
                 locations[dest] = new_location
                 del instructions[dest]
-            if dest == 'SHOVEL':
-                print(pos_to_text(locations[dest]))
-                exit(0)
+            if dest in missing:
+                print("%", dest, pos_to_text(locations[dest]))
+                missing.remove(dest)
         except MissingInfo:
             pass
+    if len(instructions) == last_len:
+        print(f"% no progress: {last_len} {len(locations)}")
+        break
+    last_len = len(instructions)
 
-print("no shovel")
+print(f"% no {missing}")
+points: list[Position] = list(locations.values())
+minx = min([p[0] for p in points])
+miny = min([p[1] for p in points])
+maxx = max([p[0] for p in points])
+maxy = max([p[1] for p in points])
+print(minx, miny, maxx, maxy)
+
+print( f"""%!
+(dmmlib/base.ps) run
+72 softscale 4.25 5.5 translate 4 softscale -1 -1 translate 2 softscale
+{maxx - minx} recip {maxy - miny} recip scale
+{minx} neg {miny} neg translate
+{maxx - minx} 400 div setlinewidth
+""")
+
+# workaround for gs bug involving arcs at large distances
+print("""
+/sdot {
+    gsave
+        translate
+        currentlinewidth dup scale
+        4 { 0 1 goto } circrepeat fill
+    grestore
+} def
+""")
+
+for dest, location in locations.items():
+    print(f"{location[0]} {location[1]} dot")
+
+print("showpage")
